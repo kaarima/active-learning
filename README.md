@@ -1,80 +1,55 @@
-# Active Learning Pipeline for Small-Data Regression (Python Simulation)
+# active learning
 
-## Problem statement
-In many real systems, **labels are expensive**:
-- lab measurements and experiments
-- expert annotation (medicine, manufacturing QA)
-- physical testing (robotics, materials)
+labels are expensive. lab tests, experts, real robots, all cost money and time.
+so instead of labeling random points and hoping, the model asks for the ones it's **least sure about**.
+smart questions only.
 
-When you only have a small labeled dataset, training a model and hoping for the best can be slow and data-inefficient. **Active learning** improves data efficiency by choosing *which* unlabeled points to label next.
+## what it does
 
-## What this project does
-This repository simulates an active learning loop for **1D regression**:
-- Generate a synthetic regression dataset
-- Start with a small **labeled** set + a larger **unlabeled pool**
-- Train a **Gaussian Process (GP)** regression model
-- Use **uncertainty sampling** (largest predictive std) to pick the next points to label
-- Compare against a **random sampling** baseline
-- Plot:
-  - learning curves (MSE vs iterations)
-  - final prediction + uncertainty for both strategies
+1D regression, simulated:
 
-## Project structure
+- makes a fake dataset
+- starts with a few labeled points and a big pile of unlabeled ones
+- fits a Gaussian process (it gives a guess *and* how unsure it is)
+- picks the most unsure points to label next
+- compares that with just picking random points
+- plots the error over time and the final fits
+
+spoiler: asking smart questions wins.
+
+## files
+
 ```
-active-learning/
-  main.py      # experiment runner + plots
-  dataset.py   # synthetic data + labeled/pool management
-  model.py     # GP regression wrapper (mean + std)
-  sampler.py   # uncertainty sampling + random baseline
-  utils.py     # helpers (MSE, bounds)
-  README.md
+main.py      # runs it + plots
+dataset.py   # fake data, labeled pile vs unlabeled pile
+model.py     # the GP (mean + std)
+sampler.py   # "most unsure" picker + random picker
+utils.py     # small helpers
 ```
 
-## Active learning in one paragraph
-Active learning is a strategy for training models with minimal labels. Instead of labeling data uniformly at random, the model queries the most informative points—often those where it is **most uncertain**. Each new label reduces uncertainty and improves performance faster than random sampling.
+## run
 
-## Why Gaussian Processes are convenient here
-Gaussian Processes naturally provide:
-- a prediction mean \( \mu(x) \)
-- an uncertainty estimate \( \sigma(x) \)
-
-That uncertainty is a direct signal for which points might teach the model the most.
-
-## Sampling strategy
-**Uncertainty sampling**:
-1. predict on unlabeled pool
-2. compute predictive std for each point
-3. label the points with the largest std
-
-Baseline:
-- choose the next point(s) uniformly at random from the pool
-
-## Requirements
 ```bash
 pip install numpy matplotlib scikit-learn
-```
-
-## Run
-From inside `active-learning/`:
-```bash
 python main.py
 ```
 
-Try:
+play with it:
 ```bash
 python main.py --iters 30 --init-labeled 6
 python main.py --batch 3
 python main.py --save outputs/al
 ```
 
-## Limitations
-- 1D regression is chosen for clear visualization; real problems are often high-dimensional
-- Uncertainty sampling can oversample outliers if noise is high
-- GP scaling is limited for very large datasets (kernel methods can be expensive)
+## not perfect
 
-## Future work
-- Multi-dimensional active learning (2D/ND)
-- Alternative models (Random Forest uncertainty, deep ensembles)
-- More advanced acquisition functions (expected improvement, BALD, information gain)
-- Real datasets (medical imaging, industrial inspection, robotics)
+- it's 1D so the plots look nice. real problems have way more dimensions
+- if the data is noisy, it gets obsessed with outliers
+- GPs get slow on big datasets
 
+## maybe later
+
+- 2D and more
+- other models (random forests, deep ensembles)
+- fancier ways to pick points (expected improvement, BALD)
+- real data
